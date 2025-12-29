@@ -1,0 +1,29 @@
+# virtual environment
+venv/
+.env/
+
+# python cache
+__pycache__/
+*.pyc
+
+# datasets
+data/
+dataset/
+images/
+
+# trained models
+*.pt
+*.pth
+*.h5
+*.ckpt
+
+# logs
+logs/
+runs/
+
+# notebooks checkpoints
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
