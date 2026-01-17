@@ -1,25 +1,41 @@
-# models/attention_model.py
 import torch
 import torch.nn as nn
 import torchvision.models as models
 from models.attention import Attention
 
+
 # =========================
-# Encoder
+# Encoder (ResNet50)
 # =========================
 class EncoderCNN(nn.Module):
     def __init__(self, encoded_image_size=14):
         super().__init__()
+
         resnet = models.resnet50(pretrained=True)
-        modules = list(resnet.children())[:-2]  # remove avgpool & fc
+
+        # 🔒 Freeze all layers
+        for param in resnet.parameters():
+            param.requires_grad = False
+
+        # 🔓 Unfreeze ONLY last block (layer4)
+        for param in resnet.layer4.parameters():
+            param.requires_grad = True
+
+        # Remove avgpool & fc
+        modules = list(resnet.children())[:-2]
         self.resnet = nn.Sequential(*modules)
-        self.adaptive_pool = nn.AdaptiveAvgPool2d((encoded_image_size, encoded_image_size))
+
+        self.adaptive_pool = nn.AdaptiveAvgPool2d(
+            (encoded_image_size, encoded_image_size)
+        )
 
     def forward(self, images):
         features = self.resnet(images)               # (B, 2048, H, W)
         features = self.adaptive_pool(features)      # (B, 2048, 14, 14)
         features = features.permute(0, 2, 3, 1)      # (B, 14, 14, 2048)
-        features = features.view(features.size(0), -1, 2048)  # (B, 196, 2048)
+        features = features.view(
+            features.size(0), -1, 2048
+        )                                            # (B, 196, 2048)
         return features
 
 
@@ -29,6 +45,7 @@ class EncoderCNN(nn.Module):
 class AttentionDecoder(nn.Module):
     def __init__(self, attention_dim, embed_dim, decoder_dim, vocab_size):
         super().__init__()
+
         self.attention = Attention(2048, decoder_dim, attention_dim)
 
         self.embedding = nn.Embedding(vocab_size, embed_dim)
@@ -63,11 +80,18 @@ class AttentionDecoder(nn.Module):
 
 
 # =========================
-# Full Model
+# Full Attention Model
 # =========================
 class AttentionCaptionNet(nn.Module):
-    def __init__(self, vocab_size, embed_dim=256, attention_dim=256, decoder_dim=512):
+    def __init__(
+        self,
+        vocab_size,
+        embed_dim=256,
+        attention_dim=256,
+        decoder_dim=512
+    ):
         super().__init__()
+
         self.encoder = EncoderCNN()
         self.decoder = AttentionDecoder(
             attention_dim=attention_dim,
