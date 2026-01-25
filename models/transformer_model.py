@@ -33,7 +33,7 @@ class PositionalEncoding(nn.Module):
 class CNNEncoder(nn.Module):
     def __init__(self):
         super().__init__()
-        resnet = models.resnet50(pretrained=True)
+        resnet = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
 
         for p in resnet.parameters():
             p.requires_grad = False

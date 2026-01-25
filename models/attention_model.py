@@ -11,7 +11,7 @@ class EncoderCNN(nn.Module):
     def __init__(self, encoded_image_size=14):
         super().__init__()
 
-        resnet = models.resnet50(pretrained=True)
+        resnet = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
 
         # 🔒 Freeze all layers
         for param in resnet.parameters():

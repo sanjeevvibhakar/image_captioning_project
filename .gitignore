@@ -1,29 +1,59 @@
-# virtual environment
+# Virtual Environment
 venv/
 .env/
+env/
 
-# python cache
+# Python Cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
-# datasets
+# Datasets (COCO is too large for GitHub)
 data/
 dataset/
 images/
+*.jpg
+*.jpeg
+*.png
+*.gif
+# Keep result images and charts
+!baseline_metrics.png
+!dataset_collage*.png
+!result_evaluation/*.png
 
-# trained models
+# Trained Model Checkpoints (too large)
 *.pt
 *.pth
 *.h5
 *.ckpt
+checkpoints/
+checkpoints_*/
 
-# logs
+# Logs and Debugging
 logs/
 runs/
+*.log
+ip_logs_*.txt
+directory_tree.txt
 
-# notebooks checkpoints
+# Notebooks
 .ipynb_checkpoints/
+*.ipynb
 
-# OS
+# IDE Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Temporary Files
+*.tmp
+*.bak
+*.swp
+*~
